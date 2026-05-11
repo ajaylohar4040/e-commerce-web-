@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuryShop — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --or:#ff6b00;--or2:#ff9500;--or3:#fff3e8;
+  --dark:#0f0a00;--text:#1a1000;--muted:#8c7355;
+  --light:#fff9f2;--white:#ffffff;
+  --border:#e8d5b8;--border2:#f0e4cc;
+  --error:#e53935;--success:#2e7d32;
+  --fn:'DM Sans',sans-serif;--fd:'Bebas Neue',sans-serif;
+}
+html,body{height:100%;font-family:var(--fn);background:var(--light);color:var(--text);overflow:hidden}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.page{display:flex;height:100vh;overflow:hidden}
+
+.left{width:52%;position:relative;background:var(--dark);overflow:hidden;flex-shrink:0;display:flex;flex-direction:column;justify-content:space-between;padding:48px}
+.mesh{position:absolute;inset:0;background:radial-gradient(ellipse at 10% 20%,rgba(255,107,0,0.55) 0%,transparent 50%),radial-gradient(ellipse at 90% 80%,rgba(255,149,0,0.4) 0%,transparent 45%),radial-gradient(ellipse at 50% 50%,rgba(255,60,0,0.2) 0%,transparent 60%),radial-gradient(ellipse at 80% 10%,rgba(255,200,50,0.25) 0%,transparent 40%);animation:meshAnim 12s ease-in-out infinite alternate}
+@keyframes meshAnim{0%{filter:hue-rotate(0deg) brightness(1)}100%{filter:hue-rotate(15deg) brightness(1.08)}}
+.grid-ov{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:40px 40px}
+.shape{position:absolute;border-radius:50%;animation:shapeFloat ease-in-out infinite alternate}
+.s1{width:320px;height:320px;background:rgba(255,107,0,0.12);top:-120px;right:-80px;animation-duration:8s;border-radius:60% 40% 70% 30%/50% 60% 40% 50%}
+.s2{width:220px;height:220px;background:rgba(255,200,50,0.08);bottom:60px;left:-60px;animation-duration:11s;animation-delay:-3s;border-radius:40% 60%}
+.s3{width:160px;height:160px;background:rgba(255,255,255,0.04);bottom:220px;right:80px;animation-duration:9s;animation-delay:-5s}
+@keyframes shapeFloat{0%{transform:translate(0,0) rotate(0deg) scale(1)}50%{transform:translate(15px,-20px) rotate(10deg) scale(1.05)}100%{transform:translate(-10px,10px) rotate(-5deg) scale(.97)}}
+.left-inner{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-icon{width:52px;height:52px;background:linear-gradient(135deg,var(--or),var(--or2));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 8px 24px rgba(255,107,0,0.45);animation:iconPulse 3s ease-in-out infinite}
+@keyframes iconPulse{0%,100%{box-shadow:0 8px 24px rgba(255,107,0,0.45)}50%{box-shadow:0 8px 40px rgba(255,107,0,0.7),0 0 0 4px rgba(255,107,0,0.15)}}
+.brand-name{font-family:var(--fd);font-size:32px;letter-spacing:2px;color:#fff}
+.brand-name span{color:var(--or2)}
+.hero{padding:40px 0 0}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(255,107,0,0.15);border:1px solid rgba(255,107,0,0.3);border-radius:100px;padding:6px 16px;font-size:12px;font-weight:500;color:rgba(255,255,255,0.7);letter-spacing:1px;text-transform:uppercase;margin-bottom:22px}
+.hero-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--or);box-shadow:0 0 8px var(--or)}
+.hero h1{font-family:var(--fd);font-size:clamp(50px,5vw,78px);line-height:.95;letter-spacing:1px;color:#fff;margin-bottom:18px}
+.hero h1 .hl{background:linear-gradient(135deg,var(--or),var(--or2),#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:14px;color:rgba(255,255,255,0.45);line-height:1.7;max-width:360px}
+.stats{display:flex;gap:32px}
+.stat-num{font-family:var(--fd);font-size:28px;color:#fff;letter-spacing:1px}
+.stat-num span{color:var(--or2)}
+.stat-lbl{font-size:11px;color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+.right{flex:1;background:var(--white);display:flex;align-items:center;justify-content:center;padding:28px 40px;overflow-y:auto;position:relative}
+.right::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--or),var(--or2),#ffd700,var(--or));background-size:200% 100%;animation:shimmer 3s linear infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.form-wrap{width:100%;max-width:400px}
+
+.auth-tabs{display:flex;gap:0;background:#f5ede0;border-radius:14px;padding:5px;margin-bottom:28px;border:1px solid var(--border2)}
+.auth-tab{flex:1;padding:10px 6px;border:none;border-radius:10px;background:transparent;color:var(--muted);font-family:var(--fn);font-size:11px;font-weight:600;cursor:pointer;transition:all .3s ease;letter-spacing:.3px;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:5px}
+.auth-tab.active{background:var(--white);color:var(--or);box-shadow:0 2px 12px rgba(255,107,0,0.15);border:1px solid rgba(255,107,0,0.2)}
+
+.form-panel{display:none;animation:panelIn .35s ease both}
+.form-panel.active{display:block}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.panel-hdr{margin-bottom:20px}
+.panel-hdr h2{font-family:var(--fd);font-size:32px;letter-spacing:1px;color:var(--dark);margin-bottom:4px}
+.panel-hdr h2 span{color:var(--or)}
+.panel-hdr p{font-size:13px;color:var(--muted);line-height:1.6}
+.admin-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1a1000,#3d2800);color:var(--or2);border-radius:8px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+
+.btn-google{width:100%;padding:13px 14px;background:#fff;border:1.5px solid var(--border2);border-radius:13px;color:var(--text);font-family:var(--fn);font-size:14px;font-weight:600;cursor:pointer;transition:all .25s ease;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.btn-google:hover{border-color:#aaa;box-shadow:0 4px 16px rgba(0,0,0,0.12);transform:translateY(-1px)}
+.btn-google:active{transform:scale(.98)}
+.btn-google:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.google-icon{width:20px;height:20px;flex-shrink:0}
+
+.divider{display:flex;align-items:center;gap:12px;margin:14px 0;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.5px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border2)}
+
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;letter-spacing:.8px;text-transform:uppercase}
+.input-wrap{position:relative}
+.ficon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;opacity:.4;pointer-events:none}
+.field input{width:100%;padding:12px 14px 12px 44px;background:#fafaf8;border:1.5px solid var(--border2);border-radius:12px;color:var(--text);font-family:var(--fn);font-size:14px;font-weight:500;outline:none;transition:all .25s ease}
+.field input::placeholder{color:#c9b89a;font-weight:400}
+.field input:focus{border-color:var(--or);background:#fff;box-shadow:0 0 0 3px rgba(255,107,0,0.1)}
+.field input.err{border-color:var(--error);box-shadow:0 0 0 3px rgba(229,57,53,0.08)}
+.field-error{font-size:11px;color:var(--error);margin-top:4px;display:none}
+.pw-toggle{position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px;opacity:.3;transition:opacity .2s;user-select:none}
+.pw-toggle:hover{opacity:.7}
+
+.row-link{display:flex;justify-content:flex-end;margin-top:-4px;margin-bottom:12px}
+.txt-link{font-size:12px;color:var(--or);cursor:pointer;font-weight:600;background:none;border:none;font-family:var(--fn);padding:0}
+.txt-link:hover{text-decoration:underline}
+.switch-txt{text-align:center;font-size:12px;color:var(--muted);margin-top:12px}
+
+.btn-main{width:100%;padding:13px;background:linear-gradient(135deg,var(--or),var(--or2));border:none;border-radius:13px;color:#fff;font-family:var(--fn);font-size:15px;font-weight:700;letter-spacing:.3px;cursor:pointer;transition:all .3s ease;position:relative;overflow:hidden;box-shadow:0 8px 28px rgba(255,107,0,0.35);margin-top:4px}
+.btn-main::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);transition:left .5s ease}
+.btn-main:hover::before{left:100%}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(255,107,0,0.45)}
+.btn-main:active{transform:translateY(0) scale(.98)}
+.btn-main:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-admin{background:linear-gradient(135deg,#1a1000,#3d2800);box-shadow:0 8px 28px rgba(0,0,0,0.3)}
+.btn-admin:hover{box-shadow:0 12px 36px rgba(0,0,0,0.4)}
+.sp{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.back-btn{background:none;border:none;color:var(--muted);font-family:var(--fn);font-size:13px;cursor:pointer;padding:0;margin-bottom:14px;display:flex;align-items:center;gap:5px;transition:color .2s}
+.back-btn:hover{color:var(--or)}
+
+.trust-row{display:flex;justify-content:center;gap:18px;margin-top:14px}
+.trust-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);font-weight:500}
+
+.free-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(46,125,50,0.1);border:1px solid rgba(46,125,50,0.25);color:#2e7d32;border-radius:100px;padding:2px 8px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-left:6px;vertical-align:middle}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1000;color:#fff;border-radius:12px;padding:12px 20px;font-size:13px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:all .4s cubic-bezier(.34,1.56,.64,1);z-index:999;white-space:nowrap;display:flex;align-items:center;gap:9px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.toast.success .toast-dot{background:#4caf50}
+.toast.error .toast-dot{background:#f44336}
+.toast.info .toast-dot{background:var(--or)}
+
+.success-screen{display:none;text-align:center;padding:20px 0;animation:panelIn .5s ease both}
+.success-screen.active{display:block}
+.success-icon{width:80px;height:80px;border-radius:50%;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:34px;animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes popIn{from{transform:scale(0) rotate(-15deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.success-screen h2{font-family:var(--fd);font-size:30px;letter-spacing:1px;color:var(--dark);margin-bottom:8px}
+.success-screen p{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:24px}
+
+.reset-sent{text-align:center;padding:10px 0}
+.reset-sent .big-icon{font-size:48px;margin-bottom:12px}
+.reset-sent h3{font-family:var(--fd);font-size:24px;color:var(--dark);letter-spacing:1px;margin-bottom:8px}
+.reset-sent p{font-size:13px;color:var(--muted);line-height:1.6}
+
+@media(max-width:900px){.left{display:none}.right{padding:24px 20px}}
+@media(max-height:700px){.right{align-items:flex-start;padding-top:14px}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- LEFT -->
+  <div class="left">
+    <div class="mesh"></div><div class="grid-ov"></div>
+    <div class="shape s1"></div><div class="shape s2"></div><div class="shape s3"></div>
+    <div class="left-inner">
+      <div class="brand">
+        <div class="brand-icon">🛍</div>
+        <div class="brand-name">QURY<span>SHOP</span></div>
+      </div>
+      <div class="hero">
+        <div class="hero-tag">India's Smartest Store</div>
+        <h1>SHOP<br><span class="hl">SMARTER.</span><br>LIVE BETTER.</h1>
+        <p class="hero-sub">Millions of products. Lightning-fast delivery. Unbeatable prices — all in one place.</p>
+      </div>
+      <div class="stats">
+        <div><div class="stat-num">50<span>L+</span></div><div class="stat-lbl">Products</div></div>
+        <div><div class="stat-num">2<span>Cr+</span></div><div class="stat-lbl">Customers</div></div>
+        <div><div class="stat-num">24<span>hr</span></div><div class="stat-lbl">Delivery</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="form-wrap">
+
+      <!-- TABS -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('Customer')" id="tabCustomer">🛍 Customer</button>
+        <button class="auth-tab"        onclick="switchTab('Admin')"    id="tabAdmin">🔐 Admin</button>
+      </div>
+
+      <!-- ══ CUSTOMER ══ -->
+      <div class="form-panel active" id="panelCustomer">
+
+        <!-- LOGIN -->
+        <div id="viewLogin">
+          <div class="panel-hdr">
+            <h2>Welcome <span>Back!</span></h2>
+            <p>Sign in to continue shopping</p>
+          </div>
+          <button class="btn-google" id="gLoginBtn" onclick="googleLogin()">
+            <svg class="google-icon" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.6 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 2.9l5.7-5.7C34.1 6.7 29.3 4.5 24 4.5 12.7 4.5 3.5 13.7 3.5 25S12.7 45.5 24 45.5 44.5 36.3 44.5 25c0-1.5-.2-3-.9-4.5z"/><path fill="#FF3D00" d="M6.3 15.2l6.6 4.8C14.5 16 19 12 24 12c3.1 0 5.8 1.1 8 2.9l5.7-5.7C34.1 6.7 29.3 4.5 24 4.5c-7.7 0-14.4 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 45.5c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 36.8 26.7 38 24 38c-5.3 0-9.7-3.5-11.3-8.3l-6.5 5C9.5 41.2 16.2 45.5 24 45.5z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.2 5.6l6.2 5.2C41.3 36.2 44.5 31 44.5 25c0-1.5-.2-3-.9-4.5z"/></svg>
+            Continue with Google
+          </button>
+          <div class="divider">ya email se login karo</div>
+          <div class="field">
+            <label>Email</label>
+            <div class="input-wrap">
+              <span class="ficon">✉</span>
+              <input type="email" id="loginEmail" placeholder="aapka@email.com" oninput="clearErr(this)">
+            </div>
+            <div class="field-error" id="loginEmailErr">Valid email daalo</div>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <div class="input-wrap">
+              <span class="ficon">🔒</span>
+              <input type="password" id="loginPassword" placeholder="Password" oninput="clearErr(this)" onkeydown="if(event.key==='Enter')emailLogin()">
+              <span class="pw-toggle" onclick="togglePw('loginPassword',this)">👁</span>
+            </div>
+            <div class="field-error" id="loginPasswordErr">Password daalo</div>
+          </div>
+          <div class="row-link">
+            <button class="txt-link" onclick="showView('viewForgot')">Password bhool gaye?</button>
+          </div>
+          <button class="btn-main" id="loginBtn" onclick="emailLogin()">Login</button>
+          <div class="switch-txt">
+            Account nahi hai? <button class="txt-link" onclick="showView('viewSignup')">Sign Up karo</button>
+          </div>
+        </div>
+
+        <!-- SIGNUP -->
+        <div id="viewSignup" style="display:none">
+          <div class="panel-hdr">
+            <h2>Create <span>Account</span></h2>
+            <p>Join millions of shoppers <span class="free-badge">✓ Free</span></p>
+          </div>
+          <button class="btn-google" id="gSignupBtn" onclick="googleLogin()">
+            <svg class="google-icon" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.6 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 2.9l5.7-5.7C34.1 6.7 29.3 4.5 24 4.5 12.7 4.5 3.5 13.7 3.5 25S12.7 45.5 24 45.5 44.5 36.3 44.5 25c0-1.5-.2-3-.9-4.5z"/><path fill="#FF3D00" d="M6.3 15.2l6.6 4.8C14.5 16 19 12 24 12c3.1 0 5.8 1.1 8 2.9l5.7-5.7C34.1 6.7 29.3 4.5 24 4.5c-7.7 0-14.4 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 45.5c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 36.8 26.7 38 24 38c-5.3 0-9.7-3.5-11.3-8.3l-6.5 5C9.5 41.2 16.2 45.5 24 45.5z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.2 5.6l6.2 5.2C41.3 36.2 44.5 31 44.5 25c0-1.5-.2-3-.9-4.5z"/></svg>
+            Sign up with Google
+          </button>
+          <div class="divider">ya email se signup karo</div>
+          <div class="field">
+            <label>Full Name</label>
+            <div class="input-wrap">
+              <span class="ficon">👤</span>
+              <input type="text" id="signupName" placeholder="Apna poora naam" oninput="clearErr(this)">
+            </div>
+            <div class="field-error" id="signupNameErr">Naam zaroori hai</div>
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <div class="input-wrap">
+              <span class="ficon">✉</span>
+              <input type="email" id="signupEmail" placeholder="aapka@email.com" oninput="clearErr(this)">
+            </div>
+            <div class="field-error" id="signupEmailErr">Valid email daalo</div>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <div class="input-wrap">
+              <span class="ficon">🔒</span>
+              <input type="password" id="signupPassword" placeholder="Min 6 characters" oninput="clearErr(this)" onkeydown="if(event.key==='Enter')emailSignup()">
+              <span class="pw-toggle" onclick="togglePw('signupPassword',this)">👁</span>
+            </div>
+            <div class="field-error" id="signupPasswordErr">Min 6 characters chahiye</div>
+          </div>
+          <button class="btn-main" id="signupBtn" onclick="emailSignup()">Create Account</button>
+          <div class="switch-txt">
+            Pehle se account hai? <button class="txt-link" onclick="showView('viewLogin')">Login karo</button>
+          </div>
+        </div>
+
+        <!-- FORGOT PASSWORD -->
+        <div id="viewForgot" style="display:none">
+          <button class="back-btn" onclick="showView('viewLogin')">← Login pe wapas jao</button>
+          <div id="forgotForm">
+            <div class="panel-hdr">
+              <h2>Reset <span>Password</span></h2>
+              <p>Email pe reset link bhejenge</p>
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <div class="input-wrap">
+                <span class="ficon">✉</span>
+                <input type="email" id="forgotEmail" placeholder="aapka@email.com" oninput="clearErr(this)" onkeydown="if(event.key==='Enter')sendReset()">
+              </div>
+              <div class="field-error" id="forgotEmailErr">Valid email daalo</div>
+            </div>
+            <button class="btn-main" id="forgotBtn" onclick="sendReset()">Send Reset Link</button>
+          </div>
+          <div id="resetSent" style="display:none;text-align:center;padding:16px 0">
+            <div style="font-size:48px;margin-bottom:12px">📧</div>
+            <h3 style="font-family:var(--fd);font-size:24px;color:var(--dark);letter-spacing:1px;margin-bottom:8px">Email Bhej Diya!</h3>
+            <p style="font-size:13px;color:var(--muted);line-height:1.6">Inbox check karo.<br>Spam folder bhi dekh lena.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ══ ADMIN ══ -->
+      <div class="form-panel" id="panelAdmin">
+        <div class="panel-hdr">
+          <div class="admin-badge">🔐 Restricted Access</div>
+          <h2>Admin <span>Portal</span></h2>
+          <p>Authorized personnel only</p>
+        </div>
+        <div class="field">
+          <label>Admin Email</label>
+          <div class="input-wrap">
+            <span class="ficon">✉</span>
+            <input type="email" id="adminEmail" placeholder="admin@quryshop.com" oninput="clearErr(this)">
+          </div>
+          <div class="field-error" id="adminEmailErr">Valid email daalo</div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="input-wrap">
+            <span class="ficon">🔒</span>
+            <input type="password" id="adminPassword" placeholder="Admin password" oninput="clearErr(this)" onkeydown="if(event.key==='Enter')adminLogin()">
+            <span class="pw-toggle" onclick="togglePw('adminPassword',this)">👁</span>
+          </div>
+          <div class="field-error" id="adminPasswordErr">Password daalo</div>
+        </div>
+        <button class="btn-main btn-admin" id="adminBtn" onclick="adminLogin()">Access Admin Dashboard</button>
+        <div class="divider">Security</div>
+        <div class="trust-row">
+          <div class="trust-item">🔒 SSL Encrypted</div>
+          <div class="trust-item">📋 Activity Logged</div>
+        </div>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="success-screen" id="successScreen">
+        <div class="success-icon" id="successIcon">🎉</div>
+        <h2 id="successTitle">Welcome!</h2>
+        <p id="successMsg">Redirecting...</p>
+        <button class="btn-main" onclick="doRedirect()">Continue →</button>
+      </div>
+
+      <div class="trust-row" id="trustRow" style="margin-top:14px">
+        <div class="trust-item">🔒 Secure</div>
+        <div class="trust-item">📦 Easy Returns</div>
+        <div class="trust-item">⭐ 5M+ Reviews</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-dot"></div><span id="toastMsg"></span></div>
+
+<!-- ════════════════════════════════════
+  FIREBASE v12.12.1 — 100% FREE AUTH
+  Google Sign-In + Email/Password + Admin
+════════════════════════════════════ -->
+<script type="module">
+import { initializeApp }    from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+import { getAnalytics }     from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  sendPasswordResetEmail, updateProfile, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+import {
+  getFirestore, doc, setDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+/* ══ CONFIG ══ */
+const firebaseConfig = {
+  apiKey:            "AIzaSyAnD537pOT8HWDonT_eB7FI0VOwFh5UC3w",
+  authDomain:        "quryshop-12929.firebaseapp.com",
+  projectId:         "quryshop-12929",
+  storageBucket:     "quryshop-12929.firebasestorage.app",
+  messagingSenderId: "484133284633",
+  appId:             "1:484133284633:web:e3be7023d2bbb93cbbb388",
+  measurementId:     "G-V05JLXTHD0"
+};
+
+/* ══ ADMIN EMAIL — yahi ek admin ban sakta hai ══ */
+const ADMIN_EMAIL = "admin@quryshop.com"; // ← apna admin email yahan daalo
+
+const app   = initializeApp(firebaseConfig);
+getAnalytics(app);
+const auth  = getAuth(app);
+const db    = getFirestore(app);
+const gprov = new GoogleAuthProvider();
+
+/* Already logged in redirect */
+onAuthStateChanged(auth, user => {
+  if (!user) return;
+  const role = sessionStorage.getItem('qs_role');
+  if (role === 'admin')    window.location.replace('admin-dashboard.html');
+  if (role === 'customer') window.location.replace('shop.html');
+});
+
+/* ══ EXPOSE TO WINDOW ══ */
+window.switchTab   = switchTab;
+window.showView    = showView;
+window.googleLogin = googleLogin;
+window.emailLogin  = emailLogin;
+window.emailSignup = emailSignup;
+window.sendReset   = sendReset;
+window.adminLogin  = adminLogin;
+window.togglePw    = togglePw;
+window.clearErr    = clearErr;
+window.doRedirect  = doRedirect;
+
+/* ══ HELPERS ══ */
+function showToast(msg, type='info', dur=3500){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.className=`toast ${type} show`;
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),dur);
+}
+function btnLoad(btn,msg){btn._orig=btn.innerHTML;btn.disabled=true;btn.innerHTML=`<span class="sp"></span>${msg}`;}
+function btnReset(btn){if(btn&&btn._orig){btn.innerHTML=btn._orig;btn.disabled=false;}}
+function clearErr(input){input.classList.remove('err');const e=document.getElementById(input.id+'Err');if(e)e.style.display='none';}
+function markErr(id,errId){const el=document.getElementById(id);el.classList.add('err');const e=document.getElementById(errId);if(e)e.style.display='block';el.focus();}
+function isEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);}
+function togglePw(id,btn){const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈';}
+
+function switchTab(tab){
+  ['Customer','Admin'].forEach(t=>{
+    document.getElementById('tab'+t).classList.toggle('active',t===tab);
+    document.getElementById('panel'+t).classList.toggle('active',t===tab);
+  });
+  document.getElementById('successScreen').classList.remove('active');
+  document.getElementById('trustRow').style.display=tab==='Admin'?'none':'flex';
+}
+function showView(id){
+  ['viewLogin','viewSignup','viewForgot'].forEach(v=>{
+    document.getElementById(v).style.display=v===id?'block':'none';
+  });
+}
+
+/* ══ FIRESTORE — customer save ══ */
+async function saveCustomer(user, name=''){
+  await setDoc(doc(db,'customers',user.uid),{
+    uid:user.uid, name:name||user.displayName||'',
+    email:user.email, photo:user.photoURL||'',
+    role:'customer', lastLogin:serverTimestamp(),
+    orders:[],addresses:[],cart:[]
+  },{merge:true});
+}
+function setSession(user, role){
+  sessionStorage.setItem('qs_session',JSON.stringify({uid:user.uid,name:user.displayName||'',email:user.email,role,time:Date.now()}));
+  sessionStorage.setItem('qs_role',role);
+}
+
+/* ══════════════════════════
+   🔵 GOOGLE LOGIN
+   Firebase Console mein enable karo:
+   Authentication > Sign-in method > Google > Enable
+══════════════════════════ */
+async function googleLogin(){
+  const btn=document.getElementById('gLoginBtn')||document.getElementById('gSignupBtn');
+  const allG=document.querySelectorAll('.btn-google');
+  allG.forEach(b=>{b.disabled=true;});
+  try{
+    const result=await signInWithPopup(auth,gprov);
+    const user=result.user;
+    await saveCustomer(user);
+    setSession(user,'customer');
+    showSuccess('🎉',`Welcome, ${user.displayName?.split(' ')[0]||'User'}!`,'Google se login hua! Redirecting...','customer');
+  }catch(err){
+    const m={
+      'auth/popup-closed-by-user':'Popup band kar diya, dobara try karo',
+      'auth/cancelled-popup-request':'Ek baar mein ek hi popup allowed hai',
+      'auth/popup-blocked':'Browser ne popup block kiya — allow karo settings mein'
+    };
+    showToast(m[err.code]||err.message,'error',5000);
+  }finally{allG.forEach(b=>{b.disabled=false;});}
+}
+
+/* ══════════════════════════
+   📧 EMAIL LOGIN
+══════════════════════════ */
+async function emailLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPassword').value;
+  if(!isEmail(email)){markErr('loginEmail','loginEmailErr');return;}
+  if(!pass){markErr('loginPassword','loginPasswordErr');return;}
+  const btn=document.getElementById('loginBtn');
+  btnLoad(btn,'Logging in...');
+  try{
+    const cred=await signInWithEmailAndPassword(auth,email,pass);
+    await saveCustomer(cred.user);
+    setSession(cred.user,'customer');
+    showSuccess('👋','Welcome Back!','Login hua! Redirecting...','customer');
+  }catch(err){
+    const m={
+      'auth/user-not-found':'❌ Ye email registered nahi hai',
+      'auth/wrong-password':'❌ Password galat hai',
+      'auth/invalid-credential':'❌ Email ya password galat hai',
+      'auth/too-many-requests':'⏳ Bahut attempts ho gaye. Thodi der baad try karo',
+      'auth/user-disabled':'❌ Ye account disable hai'
+    };
+    showToast(m[err.code]||err.message,'error',5000);
+    btnReset(btn);
+  }
+}
+
+/* ══════════════════════════
+   ✨ EMAIL SIGNUP
+══════════════════════════ */
+async function emailSignup(){
+  const name=document.getElementById('signupName').value.trim();
+  const email=document.getElementById('signupEmail').value.trim();
+  const pass=document.getElementById('signupPassword').value;
+  if(!name){markErr('signupName','signupNameErr');return;}
+  if(!isEmail(email)){markErr('signupEmail','signupEmailErr');return;}
+  if(pass.length<6){markErr('signupPassword','signupPasswordErr');return;}
+  const btn=document.getElementById('signupBtn');
+  btnLoad(btn,'Creating account...');
+  try{
+    const cred=await createUserWithEmailAndPassword(auth,email,pass);
+    await updateProfile(cred.user,{displayName:name});
+    await saveCustomer(cred.user,name);
+    setSession(cred.user,'customer');
+    showSuccess('🎉',`Welcome, ${name.split(' ')[0]}!`,'Account ban gaya! Happy shopping 🛍','customer');
+  }catch(err){
+    const m={
+      'auth/email-already-in-use':'❌ Ye email pehle se registered hai — login karo',
+      'auth/weak-password':'❌ Password zyada strong chahiye',
+      'auth/invalid-email':'❌ Email format galat hai'
+    };
+    showToast(m[err.code]||err.message,'error',5000);
+    btnReset(btn);
+  }
+}
+
+/* ══════════════════════════
+   🔑 FORGOT PASSWORD
+══════════════════════════ */
+async function sendReset(){
+  const email=document.getElementById('forgotEmail').value.trim();
+  if(!isEmail(email)){markErr('forgotEmail','forgotEmailErr');return;}
+  const btn=document.getElementById('forgotBtn');
+  btnLoad(btn,'Sending...');
+  try{
+    await sendPasswordResetEmail(auth,email);
+    document.getElementById('forgotForm').style.display='none';
+    document.getElementById('resetSent').style.display='block';
+  }catch(err){
+    const m={'auth/user-not-found':'❌ Ye email registered nahi hai','auth/too-many-requests':'⏳ Too many requests'};
+    showToast(m[err.code]||err.message,'error',5000);
+    btnReset(btn);
+  }
+}
+
+/* ══════════════════════════
+   🔐 ADMIN LOGIN
+══════════════════════════ */
+async function adminLogin(){
+  const email=document.getElementById('adminEmail').value.trim();
+  const pass=document.getElementById('adminPassword').value;
+  if(!isEmail(email)){markErr('adminEmail','adminEmailErr');return;}
+  if(!pass){markErr('adminPassword','adminPasswordErr');return;}
+  if(email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+    showToast('❌ Ye admin account nahi hai!','error',5000);
+    document.getElementById('adminEmail').classList.add('err');
+    return;
+  }
+  const btn=document.getElementById('adminBtn');
+  btnLoad(btn,'Authenticating...');
+  try{
+    const cred=await signInWithEmailAndPassword(auth,email,pass);
+    await setDoc(doc(db,'admins',cred.user.uid),{uid:cred.user.uid,email,role:'superadmin',lastLogin:serverTimestamp()},{merge:true});
+    sessionStorage.setItem('qs_session',JSON.stringify({uid:cred.user.uid,email,role:'admin',time:Date.now()}));
+    sessionStorage.setItem('qs_role','admin');
+    showSuccess('🔐','Admin Access Granted!','Loading Admin Dashboard...','admin');
+  }catch(err){
+    const m={
+      'auth/wrong-password':'❌ Password galat hai',
+      'auth/user-not-found':'❌ Admin account nahi mila. Firebase Auth mein banao.',
+      'auth/invalid-credential':'❌ Credentials galat hain',
+      'auth/too-many-requests':'⏳ Too many attempts'
+    };
+    showToast(m[err.code]||err.message,'error',5000);
+    btnReset(btn);
+  }
+}
+
+/* ══ SUCCESS ══ */
+let _role='';
+function showSuccess(icon,title,msg,role){
+  _role=role;
+  ['Customer','Admin'].forEach(p=>{document.getElementById('panel'+p).classList.remove('active');document.getElementById('tab'+p).classList.remove('active');});
+  document.getElementById('trustRow').style.display='none';
+  document.getElementById('successIcon').textContent=icon;
+  document.getElementById('successTitle').textContent=title;
+  document.getElementById('successMsg').textContent=msg;
+  const si=document.getElementById('successIcon');
+  si.style.background=role==='admin'?'linear-gradient(135deg,#1a1000,#3d2800)':'linear-gradient(135deg,#fff3e8,#ffe0b2)';
+  si.style.border=`1px solid ${role==='admin'?'rgba(255,149,0,0.4)':'rgba(255,107,0,0.2)'}`;
+  document.getElementById('successScreen').classList.add('active');
+  setTimeout(doRedirect,2500);
+}
+function doRedirect(){
+  window.location.replace(_role==='admin'?'admin-dashboard.html':'shop.html');
+}
+</script>
+</body>
+</html>

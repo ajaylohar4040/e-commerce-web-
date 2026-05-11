@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuryShop — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --or:#ff6b00;--or2:#ff9500;--or3:#fff4e8;--or4:#fde4c0;
+  --dk:#0c0700;--dk2:#1a1000;--text:#1c1000;--muted:#8a7258;
+  --bg:#f5ede0;--white:#fff;--border:#e8d9be;--bd2:#f1e6d0;--bd3:#f8f2e6;
+  --green:#1b6e2e;--red:#c0392b;--blue:#1a56a0;
+  --fn:'DM Sans',sans-serif;--fh:'Syne',sans-serif;
+  --sb:252px;--sh:0 2px 16px rgba(15,8,0,.07);--sh2:0 12px 40px rgba(15,8,0,.13);
+}
+html,body{height:100%;font-family:var(--fn);background:var(--bg);color:var(--text);overflow:hidden}
+img{display:block;max-width:100%}
+button{font-family:var(--fn);cursor:pointer}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:var(--or);border-radius:4px}
+
+/* AUTH */
+#authScr{position:fixed;inset:0;background:var(--dk);z-index:9999;display:flex;align-items:center;justify-content:center}
+.aspin{width:40px;height:40px;border:3px solid rgba(255,107,0,.2);border-top-color:var(--or);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* LAYOUT */
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sb{width:var(--sb);background:var(--dk);display:flex;flex-direction:column;flex-shrink:0;position:relative;overflow:hidden}
+.sb::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 25% 20%,rgba(255,107,0,.16) 0%,transparent 55%),radial-gradient(ellipse at 75% 80%,rgba(255,149,0,.08) 0%,transparent 45%);pointer-events:none}
+.sb-brand{padding:22px 18px 18px;border-bottom:1px solid rgba(255,255,255,.06);position:relative;z-index:1}
+.sb-logo{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sbl-box{width:38px;height:38px;background:linear-gradient(135deg,var(--or),var(--or2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 4px 14px rgba(255,107,0,.4)}
+.sbl-nm{font-family:var(--fh);font-size:20px;font-weight:800;color:#fff}
+.sbl-nm b{color:var(--or2);font-weight:800}
+.sb-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,107,0,.14);border:1px solid rgba(255,107,0,.25);border-radius:7px;padding:3px 9px;font-size:10px;font-weight:700;color:var(--or2);letter-spacing:1px;text-transform:uppercase}
+.sb-nav{flex:1;padding:14px 10px;overflow-y:auto;position:relative;z-index:1}
+.sb-sec{font-size:9px;font-weight:700;color:rgba(255,255,255,.2);letter-spacing:2px;text-transform:uppercase;padding:10px 8px 5px;margin-top:6px}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:10px;cursor:pointer;transition:.22s;color:rgba(255,255,255,.4);font-size:13px;font-weight:500;margin-bottom:1px;border:1px solid transparent;position:relative}
+.ni:hover{background:rgba(255,255,255,.05);color:rgba(255,255,255,.7)}
+.ni.on{background:linear-gradient(135deg,rgba(255,107,0,.18),rgba(255,149,0,.08));color:#fff;border-color:rgba(255,107,0,.22)}
+.ni.on::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;background:var(--or);border-radius:0 3px 3px 0}
+.ni-ico{font-size:16px;flex-shrink:0}
+.ni-bdg{margin-left:auto;background:var(--or);color:#fff;border-radius:100px;font-size:10px;font-weight:700;padding:2px 7px;min-width:20px;text-align:center}
+.sb-ft{padding:14px 10px;border-top:1px solid rgba(255,255,255,.06);position:relative;z-index:1}
+.admu{display:flex;align-items:center;gap:9px;padding:9px;border-radius:10px;background:rgba(255,255,255,.04)}
+.admav{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--or),var(--or2));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+.adminfo{flex:1;min-width:0}
+.admnm{font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admrl{font-size:10px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.5px}
+.lgbtn{background:none;border:none;color:rgba(255,255,255,.25);font-size:15px;padding:4px;transition:.2s}
+.lgbtn:hover{color:var(--red)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--white);border-bottom:1px solid var(--bd2);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:var(--sh)}
+.pgtitle{font-family:var(--fh);font-size:20px;font-weight:700;color:var(--dk)}
+.pgtitle em{color:var(--or);font-style:normal}
+.tb-right{display:flex;align-items:center;gap:10px}
+.tb-search{display:flex;align-items:center;gap:7px;background:#f8f2e6;border:1.5px solid var(--bd2);border-radius:10px;padding:7px 13px;font-size:13px;color:var(--muted)}
+.tb-search input{background:none;border:none;outline:none;font-family:var(--fn);font-size:13px;color:var(--text);width:170px}
+.tb-search input::placeholder{color:var(--muted)}
+.content{flex:1;overflow-y:auto;padding:22px 24px}
+
+/* PANELS */
+.panel{display:none;animation:fadeup .28s ease both}
+.panel.on{display:block}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* STATS */
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.scard{background:var(--white);border-radius:14px;padding:18px;border:1px solid var(--bd2);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;box-shadow:var(--sh)}
+.scard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.scard::after{content:'';position:absolute;right:-18px;top:-18px;width:90px;height:90px;border-radius:50%;opacity:.07}
+.scard:nth-child(1)::after{background:var(--or)}
+.scard:nth-child(2)::after{background:var(--green)}
+.scard:nth-child(3)::after{background:var(--blue)}
+.scard:nth-child(4)::after{background:#6a1b9a}
+.sico{font-size:26px;margin-bottom:9px}
+.sval{font-family:var(--fh);font-size:30px;font-weight:700;color:var(--dk);margin-bottom:3px}
+.slbl{font-size:12px;color:var(--muted);font-weight:500}
+.schg{display:inline-flex;align-items:center;gap:2px;font-size:10px;font-weight:700;margin-top:5px;padding:2px 7px;border-radius:100px}
+.up{background:rgba(27,110,46,.1);color:var(--green)}
+
+/* TABLE */
+.shdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.stitle{font-family:var(--fh);font-size:18px;font-weight:700;color:var(--dk)}
+.stitle em{color:var(--or);font-style:normal}
+.btn-or{padding:8px 15px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(255,107,0,.28);transition:.2s}
+.btn-or:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,107,0,.38)}
+.btn-out{padding:8px 15px;border-radius:10px;border:1.5px solid var(--border);background:var(--white);color:var(--muted);font-size:12px;font-weight:700;transition:.2s}
+.btn-out:hover{border-color:var(--or);color:var(--or)}
+.twrap{background:var(--white);border-radius:14px;border:1px solid var(--bd2);overflow:hidden;box-shadow:var(--sh)}
+.tfilter{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--bd2);flex-wrap:wrap}
+.finp{flex:1;min-width:160px;padding:8px 12px;background:#f8f2e6;border:1.5px solid var(--bd2);border-radius:9px;font-family:var(--fn);font-size:12px;outline:none;color:var(--text);transition:.2s}
+.finp:focus{border-color:var(--or)}
+.fsel{padding:8px 11px;background:#f8f2e6;border:1.5px solid var(--bd2);border-radius:9px;font-family:var(--fn);font-size:12px;outline:none;color:var(--text)}
+table{width:100%;border-collapse:collapse}
+thead th{padding:11px 15px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.7px;text-transform:uppercase;background:#fafaf8;border-bottom:1px solid var(--bd2)}
+tbody td{padding:13px 15px;font-size:13px;border-bottom:1px solid var(--bd2);vertical-align:middle}
+tbody tr:last-child td{border:none}
+tbody tr{transition:.15s}
+tbody tr:hover{background:#fef9f2}
+.ucell{display:flex;align-items:center;gap:9px}
+.uav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden}
+.uav img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.unm{font-weight:600;font-size:13px;color:var(--dk)}
+.uem{font-size:11px;color:var(--muted)}
+.bdg{display:inline-flex;align-items:center;padding:3px 9px;border-radius:100px;font-size:10px;font-weight:700;white-space:nowrap}
+.bg{background:rgba(27,110,46,.1);color:var(--green)}
+.bor{background:rgba(255,107,0,.1);color:var(--or)}
+.bbl{background:rgba(26,86,160,.1);color:var(--blue)}
+.brd{background:rgba(192,57,43,.1);color:var(--red)}
+.bgr{background:rgba(0,0,0,.06);color:var(--muted)}
+.acts{display:flex;gap:5px}
+.ib{width:29px;height:29px;border-radius:8px;border:1.5px solid var(--bd2);background:var(--white);display:flex;align-items:center;justify-content:center;font-size:13px;transition:.2s}
+.ib:hover{border-color:var(--or);background:var(--or3)}
+.ib.del:hover{border-color:var(--red);background:rgba(192,57,43,.06)}
+.lstate{padding:60px 20px;text-align:center;color:var(--muted)}
+.espin{display:inline-block;width:24px;height:24px;border:3px solid var(--bd2);border-top-color:var(--or);border-radius:50%;animation:spin .65s linear infinite}
+.ebox2{padding:60px 20px;text-align:center;color:var(--muted)}
+.ebox2 .ei{font-size:44px;margin-bottom:10px}
+
+/* PRODUCT FORM */
+.pform-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+.fc{background:var(--white);border-radius:14px;border:1px solid var(--bd2);padding:22px;box-shadow:var(--sh)}
+.fct{font-family:var(--fh);font-size:16px;font-weight:700;color:var(--dk);margin-bottom:16px}
+.fct em{color:var(--or);font-style:normal}
+.fg{margin-bottom:12px}
+.fl{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;letter-spacing:.6px;text-transform:uppercase}
+.fi{width:100%;padding:10px 13px;background:#fafaf8;border:1.5px solid var(--bd2);border-radius:10px;color:var(--text);font-family:var(--fn);font-size:13px;font-weight:500;outline:none;transition:.22s}
+.fi:focus{border-color:var(--or);background:#fff;box-shadow:0 0 0 3px rgba(255,107,0,.08)}
+textarea.fi{resize:vertical;min-height:85px}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* MULTI IMAGE */
+.img-mgr{border:2px dashed var(--border);border-radius:12px;padding:16px;background:#fafaf8;margin-bottom:12px}
+.img-mgr-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.img-mgr-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.img-add-row{display:flex;gap:8px;margin-bottom:12px}
+.img-add-row input{flex:1;padding:9px 12px;border:1.5px solid var(--bd2);border-radius:9px;font-family:var(--fn);font-size:12px;outline:none;background:#fff;transition:.2s}
+.img-add-row input:focus{border-color:var(--or)}
+.img-add-btn{padding:9px 14px;border:none;border-radius:9px;background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+.img-upload-btn{padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;background:var(--white);color:var(--muted);font-size:12px;font-weight:700}
+.img-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.imgthumb{aspect-ratio:1;border-radius:9px;overflow:hidden;position:relative;background:var(--bd2);border:1px solid var(--bd2)}
+.imgthumb img{width:100%;height:100%;object-fit:cover}
+.imgthumb-x{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;border:none;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.imgthumb-main{position:absolute;bottom:4px;left:4px;background:var(--or);color:#fff;font-size:9px;font-weight:700;border-radius:5px;padding:1px 5px}
+.img-empty{padding:24px;text-align:center;color:var(--muted);font-size:12px}
+
+/* PROD CARDS */
+.pcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:14px;margin-top:6px}
+.pc{background:var(--white);border-radius:13px;border:1px solid var(--bd2);overflow:hidden;transition:.22s;box-shadow:var(--sh)}
+.pc:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.pcimg{height:140px;background:var(--bd3);display:flex;align-items:center;justify-content:center;font-size:38px;overflow:hidden;position:relative}
+.pcimg img{width:100%;height:100%;object-fit:cover}
+.pcstkbdg{position:absolute;top:7px;right:7px;background:rgba(0,0,0,.68);color:#fff;border-radius:6px;font-size:10px;font-weight:700;padding:2px 6px}
+.pcb{padding:11px}
+.pccat{font-size:10px;font-weight:700;color:var(--or);letter-spacing:.4px;text-transform:uppercase;margin-bottom:3px}
+.pcnm{font-size:12px;font-weight:700;color:var(--dk);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcpr{font-family:var(--fh);font-size:18px;color:var(--or)}
+.pcmrp{font-family:var(--fn);font-size:10px;color:var(--muted);text-decoration:line-through;margin-left:5px;font-weight:400}
+.pcacts{display:flex;gap:5px;margin-top:8px}
+
+/* STORE EDITOR */
+.se-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.se-preview{background:var(--dk);border-radius:14px;overflow:hidden;position:relative;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end}
+.se-prev-bg{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;opacity:.3}
+.se-prev-mesh{position:absolute;inset:0;background:radial-gradient(ellipse at 20% 60%,rgba(255,107,0,.45) 0%,transparent 50%),linear-gradient(140deg,rgba(12,7,0,.7) 0%,rgba(12,7,0,.25) 100%)}
+.se-prev-ct{position:relative;z-index:2;padding:22px}
+.se-prev-h1{font-family:var(--fh);font-size:26px;font-weight:800;color:#fff;line-height:.95;margin-bottom:8px}
+.se-prev-sub{font-size:12px;color:rgba(255,255,255,.55);margin-bottom:12px}
+.se-prev-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,107,0,.2);border:1px solid rgba(255,107,0,.35);border-radius:100px;padding:4px 12px;font-size:10px;font-weight:700;color:rgba(255,255,255,.7);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px}
+
+/* ORDERS ADMIN */
+.ocard{background:var(--white);border-radius:13px;border:1px solid var(--bd2);padding:16px;margin-bottom:11px;transition:.2s;box-shadow:var(--sh)}
+.ocard:hover{box-shadow:var(--sh2)}
+.ochd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ocid{font-family:var(--fh);font-size:14px;font-weight:700;color:var(--dk)}
+.ocdt{font-size:11px;color:var(--muted)}
+.ochips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.ochip{background:#f5ede0;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:600;color:var(--text)}
+.ocft{display:flex;align-items:center;justify-content:space-between}
+.octot{font-family:var(--fh);font-size:19px;color:var(--or)}
+.ocaddr{font-size:11px;color:var(--muted);max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* CUSTOMER DETAIL MODAL */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.mbg.open{display:flex}
+.mbox{background:var(--white);border-radius:18px;width:90%;max-width:620px;max-height:88vh;overflow-y:auto;box-shadow:var(--sh2);animation:mpop .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes mpop{from{transform:scale(.9) translateY(18px);opacity:0}to{transform:scale(1);opacity:1}}
+.mhd{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--bd2)}
+.mttl{font-family:var(--fh);font-size:20px;font-weight:700;color:var(--dk)}
+.mttl em{color:var(--or);font-style:normal}
+.mx{width:30px;height:30px;border-radius:50%;background:var(--bd3);border:none;font-size:14px;display:flex;align-items:center;justify-content:center;transition:.2s}
+.mx:hover{background:var(--bd2)}
+.mbd{padding:20px 22px}
+.drow{display:flex;align-items:flex-start;gap:11px;margin-bottom:12px;padding:11px;background:#fafaf8;border-radius:9px}
+.dico{font-size:18px;flex-shrink:0;margin-top:2px}
+.dlbl{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:2px}
+.dval{font-size:13px;font-weight:600;color:var(--dk)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--dk);color:#fff;border-radius:12px;padding:11px 18px;font-size:13px;font-weight:600;box-shadow:0 10px 40px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:all .38s cubic-bezier(.34,1.56,.64,1);z-index:999;display:flex;align-items:center;gap:9px;transform:translateY(14px)}
+.toast.show{opacity:1;transform:translateY(0)}
+.tdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.toast.success .tdot{background:#4caf50}
+.toast.error .tdot{background:#e53935}
+.toast.info .tdot{background:var(--or)}
+
+@media(max-width:1100px){.sgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){.sb{display:none}.pform-grid{grid-template-columns:1fr}.se-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="authScr"><div class="aspin"></div></div>
+
+<div class="app">
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="sb-brand">
+    <div class="sb-logo">
+      <div class="sbl-box">🛍</div>
+      <div class="sbl-nm">QURY<b>SHOP</b></div>
+    </div>
+    <div class="sb-badge">🔐 Admin Panel</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Overview</div>
+    <div class="ni on" onclick="showP('dashboard')"><span class="ni-ico">📊</span>Dashboard</div>
+    <div class="sb-sec">Management</div>
+    <div class="ni" onclick="showP('customers')"><span class="ni-ico">👥</span>Customers<span class="ni-bdg" id="cntCust">-</span></div>
+    <div class="ni" onclick="showP('orders')"><span class="ni-ico">📦</span>Orders<span class="ni-bdg" id="cntOrds">-</span></div>
+    <div class="ni" onclick="showP('products')"><span class="ni-ico">🏪</span>Products<span class="ni-bdg" id="cntProds">-</span></div>
+    <div class="sb-sec">Store Setup</div>
+    <div class="ni" onclick="showP('addprod')"><span class="ni-ico">➕</span>Add Product</div>
+    <div class="ni" onclick="showP('storeeditor')"><span class="ni-ico">🎨</span>Store Editor</div>
+  </nav>
+  <div class="sb-ft">
+    <div class="admu">
+      <div class="admav" id="admAva">A</div>
+      <div class="adminfo">
+        <div class="admnm" id="admNm">Admin</div>
+        <div class="admrl">Super Admin</div>
+      </div>
+      <button class="lgbtn" onclick="doLogout()" title="Logout">⬆</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="pgtitle" id="pgtitle">Dashboard <em>Overview</em></div>
+    <div class="tb-right">
+      <div class="tb-search"><span>🔍</span><input type="text" id="gbsrch" placeholder="Search..." oninput="handleGS(this.value)"></div>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="panel on" id="panelDashboard">
+      <div class="sgrid">
+        <div class="scard"><div class="sico">👥</div><div class="sval" id="stCust">-</div><div class="slbl">Total Customers</div><div class="schg up">↑ Growing</div></div>
+        <div class="scard"><div class="sico">📦</div><div class="sval" id="stOrds">-</div><div class="slbl">Total Orders</div><div class="schg up">↑ Active</div></div>
+        <div class="scard"><div class="sico">🏪</div><div class="sval" id="stProds">-</div><div class="slbl">Products Listed</div><div class="schg up">↑ Live</div></div>
+        <div class="scard"><div class="sico">💰</div><div class="sval" id="stRev">₹0</div><div class="slbl">Total Revenue</div><div class="schg up">↑ Est.</div></div>
+      </div>
+      <div class="shdr"><div class="stitle">Recent <em>Customers</em></div><button class="btn-out" onclick="showP('customers')">View All →</button></div>
+      <div class="twrap" id="dashCustTbl"><div class="lstate"><div class="espin"></div></div></div>
+      <div class="shdr" style="margin-top:22px"><div class="stitle">Recent <em>Orders</em></div><button class="btn-out" onclick="showP('orders')">View All →</button></div>
+      <div id="dashOrdTbl"><div class="lstate"><div class="espin"></div></div></div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="panel" id="panelCustomers">
+      <div class="shdr"><div class="stitle">All <em>Customers</em></div><button class="btn-or" onclick="loadCusts()">🔄 Refresh</button></div>
+      <div class="twrap">
+        <div class="tfilter">
+          <input type="text" class="finp" id="csrch" placeholder="🔍  Search name or email..." oninput="filterCusts(this.value)">
+          <select class="fsel" id="csort" onchange="filterCusts(document.getElementById('csrch').value)">
+            <option value="new">Newest First</option><option value="old">Oldest First</option><option value="name">Name A-Z</option>
+          </select>
+        </div>
+        <div id="custTbl"><div class="lstate"><div class="espin"></div></div></div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="panel" id="panelOrders">
+      <div class="shdr"><div class="stitle">All <em>Orders</em></div><button class="btn-or" onclick="loadOrds()">🔄 Refresh</button></div>
+      <div class="twrap">
+        <div class="tfilter">
+          <input type="text" class="finp" id="osrch" placeholder="🔍  Search order ID or customer..." oninput="filterOrds(this.value)">
+          <select class="fsel" id="ostatus" onchange="filterOrds(document.getElementById('osrch').value)">
+            <option value="">All Status</option>
+            <option>confirmed</option><option>packed</option><option>shipped</option><option>delivered</option><option>cancelled</option>
+          </select>
+        </div>
+        <div id="ordTbl"><div class="lstate"><div class="espin"></div></div></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="panel" id="panelProducts">
+      <div class="shdr">
+        <div class="stitle">Product <em>Listings</em></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-out" onclick="loadProds()">🔄 Refresh</button>
+          <button class="btn-or" onclick="showP('addprod')">➕ Add New</button>
+        </div>
+      </div>
+      <div class="twrap" style="padding:16px">
+        <div class="tfilter" style="background:none;border:none;padding:0 0 14px">
+          <input type="text" class="finp" id="psrch" placeholder="🔍  Search products..." oninput="filterProds(this.value)">
+          <select class="fsel" id="pcatf" onchange="filterProds(document.getElementById('psrch').value)"><option value="">All Categories</option></select>
+        </div>
+        <div class="pcgrid" id="prodGrid"><div class="lstate" style="grid-column:1/-1"><div class="espin"></div></div></div>
+      </div>
+    </div>
+
+    <!-- ADD / EDIT PRODUCT -->
+    <div class="panel" id="panelAddprod">
+      <div class="shdr">
+        <div class="stitle" id="apTitle">Add <em>Product</em></div>
+        <button class="btn-out" onclick="showP('products')">← Products</button>
+      </div>
+      <div class="pform-grid">
+        <div>
+          <div class="fc" style="margin-bottom:16px">
+            <div class="fct">Product <em>Details</em></div>
+            <div class="fg"><label class="fl">Product Name *</label><input class="fi" id="pNm" placeholder="e.g. Samsung Galaxy S25"></div>
+            <div class="fg"><label class="fl">Category *</label>
+              <select class="fi" id="pCat">
+                <option value="">-- Select --</option>
+                <option>Electronics</option><option>Mobiles</option><option>Fashion</option><option>Home & Kitchen</option>
+                <option>Beauty</option><option>Sports</option><option>Books</option><option>Grocery</option><option>Toys</option><option>Other</option>
+              </select>
+            </div>
+            <div class="fg"><label class="fl">Description</label><textarea class="fi" id="pDesc" placeholder="Product ke baare mein detail mein batao..."></textarea></div>
+            <div class="frow2">
+              <div class="fg"><label class="fl">Price (₹) *</label><input class="fi" type="number" id="pPrice" placeholder="999"></div>
+              <div class="fg"><label class="fl">MRP (₹)</label><input class="fi" type="number" id="pMRP" placeholder="1499"></div>
+            </div>
+            <div class="frow2">
+              <div class="fg"><label class="fl">Stock *</label><input class="fi" type="number" id="pStock" placeholder="50"></div>
+              <div class="fg"><label class="fl">Brand</label><input class="fi" id="pBrand" placeholder="Brand name"></div>
+            </div>
+            <div class="frow2">
+              <div class="fg"><label class="fl">Rating (1-5)</label><input class="fi" type="number" id="pRat" placeholder="4.2" min="1" max="5" step="0.1"></div>
+              <div class="fg"><label class="fl">Reviews Count</label><input class="fi" type="number" id="pRev" placeholder="542"></div>
+            </div>
+            <div class="frow2">
+              <div class="fg"><label class="fl">Delivery Days</label>
+                <select class="fi" id="pDel"><option value="1">Same Day</option><option value="2" selected>1-2 Days</option><option value="3">3-5 Days</option><option value="7">5-7 Days</option></select>
+              </div>
+              <div class="fg"><label class="fl">Tags (comma sep.)</label><input class="fi" id="pTags" placeholder="sale, trending, hot"></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="fc" style="margin-bottom:16px">
+            <div class="fct">Product <em>Images</em> <span style="font-size:11px;color:var(--muted);font-weight:400">(Multiple allowed)</span></div>
+            <div class="img-mgr">
+              <div class="img-add-row">
+                <input type="text" id="imgUrl" placeholder="Image URL paste karo...">
+                <button class="img-add-btn" onclick="addImgUrl()">+ Add URL</button>
+                <button class="img-upload-btn" onclick="document.getElementById('imgFile').click()">📁 Upload</button>
+                <input type="file" id="imgFile" accept="image/*" style="display:none" onchange="handleImgFile(this)">
+              </div>
+              <div id="imgGrid" class="img-grid">
+                <div class="img-empty">No images added yet.<br>Add URL or upload image above.</div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px">💡 First image = main image. Click ✕ to remove. Drag to reorder.</div>
+          </div>
+          <div class="fc">
+            <div class="fct">Publish <em>Product</em></div>
+            <button class="btn-or" style="width:100%;padding:12px;font-size:13px;border-radius:11px;margin-bottom:8px" onclick="saveProd()">🚀 Publish Product</button>
+            <button class="btn-out" style="width:100%;padding:10px;border-radius:11px" onclick="clearForm()">🗑 Clear Form</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORE EDITOR -->
+    <div class="panel" id="panelStoreeditor">
+      <div class="shdr"><div class="stitle">Store <em>Editor</em></div><button class="btn-or" onclick="saveHero()">💾 Save Changes</button></div>
+      <div class="se-grid">
+        <div>
+          <div class="fc" style="margin-bottom:16px">
+            <div class="fct">🖼 Hero <em>Banner</em></div>
+            <div class="fg"><label class="fl">Background Image URL</label>
+              <input class="fi" id="hBgUrl" placeholder="https://... (high quality image URL)" oninput="prevHero()">
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:12px">💡 Free images: unsplash.com, pexels.com — Right click image → Copy Image Address</div>
+            <div class="fg"><label class="fl">Upload Background Image</label>
+              <input type="file" id="hBgFile" accept="image/*" style="display:none" onchange="handleHeroBg(this)">
+              <button class="btn-out" style="width:100%;padding:9px" onclick="document.getElementById('hBgFile').click()">📁 Upload Hero Image</button>
+            </div>
+            <div class="fg" style="margin-top:8px"><label class="fl">Hero Heading</label>
+              <input class="fi" id="hHead" placeholder="DEALS SO GOOD, YOU'LL THANK US." oninput="prevHero()">
+            </div>
+            <div class="fg"><label class="fl">Hero Subtext</label>
+              <textarea class="fi" id="hSub" placeholder="Tagline ya description..." style="min-height:60px" oninput="prevHero()"></textarea>
+            </div>
+          </div>
+          <div class="fc">
+            <div class="fct">📢 Announcement <em>Bar</em></div>
+            <div class="fg"><label class="fl">Announcement Text</label>
+              <input class="fi" id="annTxt" placeholder="e.g. 🎉 SALE ON! Use code SAVE20 for 20% off!">
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <label class="fl" style="margin:0">Show Bar:</label>
+              <input type="checkbox" id="annOn" style="accent-color:var(--or);width:16px;height:16px">
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="fc">
+            <div class="fct">👁 Live <em>Preview</em></div>
+            <div class="se-preview">
+              <img class="se-prev-bg" id="prevBgImg" src="" alt="">
+              <div class="se-prev-mesh"></div>
+              <div class="se-prev-ct">
+                <div class="se-prev-badge">🇮🇳 India's Smartest Store</div>
+                <div class="se-prev-h1" id="prevH">DEALS SO GOOD,<br>YOU'LL THANK US.</div>
+                <div class="se-prev-sub" id="prevS">Millions of products. Lightning delivery.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- CUSTOMER DETAIL MODAL -->
+<div class="mbg" id="custModal">
+  <div class="mbox">
+    <div class="mhd"><div class="mttl">Customer <em>Detail</em></div><button class="mx" onclick="closeM('custModal')">✕</button></div>
+    <div class="mbd" id="custMBd"></div>
+  </div>
+</div>
+
+<!-- ORDER DETAIL MODAL -->
+<div class="mbg" id="ordModal">
+  <div class="mbox">
+    <div class="mhd"><div class="mttl">Order <em>Detail</em></div><button class="mx" onclick="closeM('ordModal')">✕</button></div>
+    <div class="mbd" id="ordMBd"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="tdot"></div><span id="tmsg"></span></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+import {
+  getFirestore, collection, getDocs, doc, setDoc, deleteDoc,
+  addDoc, updateDoc, serverTimestamp, getDoc, query, orderBy
+} from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+const FC={apiKey:"AIzaSyAnD537pOT8HWDonT_eB7FI0VOwFh5UC3w",authDomain:"quryshop-12929.firebaseapp.com",projectId:"quryshop-12929",storageBucket:"quryshop-12929.firebasestorage.app",messagingSenderId:"484133284633",appId:"1:484133284633:web:e3be7023d2bbb93cbbb388"};
+const app=initializeApp(FC);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const ADMIN_EMAIL="admin@quryshop.com"; // ← apna admin email
+
+let allC=[],allO=[],allP=[],prodImgs=[],editProdId=null;
+const COLORS=['#ff6b00','#1b6e2e','#1a56a0','#6a1b9a','#c62828','#00695c'];
+const EMJ={Electronics:'💻',Mobiles:'📱',Fashion:'👗','Home & Kitchen':'🏠',Beauty:'💄',Sports:'🏋',Books:'📚',Grocery:'🛒',Toys:'🧸',Other:'📦'};
+
+/* ── AUTH GUARD ── */
+onAuthStateChanged(auth,async u=>{
+  document.getElementById('authScr').style.display='none';
+  if(!u||u.email?.toLowerCase()!==ADMIN_EMAIL.toLowerCase()||sessionStorage.getItem('qs_role')!=='admin'){
+    window.location.replace('index.html');return;
+  }
+  document.getElementById('admNm').textContent=u.email.split('@')[0];
+  document.getElementById('admAva').textContent=u.email[0].toUpperCase();
+  await Promise.all([loadCusts(),loadOrds(),loadProds()]);
+  updateStats();renderDashCust();renderDashOrds();loadHeroSettings();
+});
+
+/* ── STATS ── */
+function updateStats(){
+  document.getElementById('stCust').textContent=allC.length;
+  document.getElementById('stOrds').textContent=allO.length;
+  document.getElementById('stProds').textContent=allP.length;
+  const rev=allO.filter(o=>o.status!=='cancelled').reduce((s,o)=>s+(o.total||0),0);
+  document.getElementById('stRev').textContent='₹'+rev.toLocaleString('en-IN');
+  document.getElementById('cntCust').textContent=allC.length;
+  document.getElementById('cntOrds').textContent=allO.length;
+  document.getElementById('cntProds').textContent=allP.length;
+}
+
+/* ── CUSTOMERS ── */
+window.loadCusts=async function(){
+  const sn=await getDocs(collection(db,'customers')).catch(()=>null);
+  if(!sn)return;
+  allC=sn.docs.map(d=>({id:d.id,...d.data()}));
+  filterCusts('');
+};
+function renderCusts(list){
+  const el=document.getElementById('custTbl');
+  if(!list.length){el.innerHTML=`<div class="ebox2"><div class="ei">👥</div><p>Koi customer nahi mila</p></div>`;return;}
+  el.innerHTML=`<table><thead><tr><th>Customer</th><th>Joined</th><th>Orders</th><th>Cart</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>${list.map(c=>cRow(c)).join('')}</tbody></table>`;
+}
+function cRow(c){
+  const clr=COLORS[Math.abs((c.name||c.email||'a').charCodeAt(0))%COLORS.length];
+  const ords=allO.filter(o=>o.customerId===c.id).length;
+  const dt=c.lastLogin?.toDate?c.lastLogin.toDate().toLocaleDateString('en-IN'):'Unknown';
+  return `<tr>
+    <td><div class="ucell">
+      <div class="uav" style="background:${clr}">${c.photo?`<img src="${c.photo}">`:( c.name||c.email||'?')[0].toUpperCase()}</div>
+      <div><div class="unm">${c.name||'No Name'}</div><div class="uem">${c.email||''}</div></div>
+    </div></td>
+    <td style="font-size:12px;color:var(--muted)">${dt}</td>
+    <td><span class="bdg ${ords>0?'bor':'bgr'}">${ords} orders</span></td>
+    <td><span class="bdg bbl">${(c.cart||[]).length} items</span></td>
+    <td><span class="bdg bg">Active</span></td>
+    <td><div class="acts">
+      <button class="ib" onclick="viewCust('${c.id}')">👁</button>
+      <button class="ib del" onclick="delCust('${c.id}')">🗑</button>
+    </div></td>
+  </tr>`;
+}
+window.filterCusts=function(q){
+  const so=document.getElementById('csort')?.value||'new';
+  let list=allC.filter(c=>(c.name||'').toLowerCase().includes(q.toLowerCase())||(c.email||'').toLowerCase().includes(q.toLowerCase()));
+  if(so==='new')list.sort((a,b)=>(b.lastLogin?.seconds||0)-(a.lastLogin?.seconds||0));
+  if(so==='old')list.sort((a,b)=>(a.lastLogin?.seconds||0)-(b.lastLogin?.seconds||0));
+  if(so==='name')list.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  renderCusts(list);
+};
+window.viewCust=function(id){
+  const c=allC.find(x=>x.id===id);if(!c)return;
+  const ords=allO.filter(o=>o.customerId===id);
+  document.getElementById('custMBd').innerHTML=`
+    <div class="drow"><div class="dico">👤</div><div><div class="dlbl">Name</div><div class="dval">${c.name||'Unknown'}</div></div></div>
+    <div class="drow"><div class="dico">✉</div><div><div class="dlbl">Email</div><div class="dval">${c.email||'-'}</div></div></div>
+    <div class="drow"><div class="dico">📦</div><div><div class="dlbl">Total Orders</div><div class="dval">${ords.length} orders placed</div></div></div>
+    <div class="drow"><div class="dico">🛒</div><div><div class="dlbl">Cart Items</div><div class="dval">${(c.cart||[]).length} items</div></div></div>
+    <div class="drow"><div class="dico">📍</div><div><div class="dlbl">Saved Addresses</div><div class="dval">${(c.addresses||[]).length>0?(c.addresses||[]).join('<br>'):'None saved'}</div></div></div>
+    ${ords.length?`<div style="margin-top:10px"><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:8px">Order History</div>
+    ${ords.map(o=>`<div style="background:#f5ede0;border-radius:9px;padding:10px 13px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:12px;font-weight:700">#${o.id.slice(0,8).toUpperCase()}</div>
+      <div style="font-size:12px;color:var(--muted)">${(o.items||[]).length} items</div>
+      <div style="font-family:var(--fh);color:var(--or)">₹${(o.total||0).toLocaleString()}</div>
+      <span class="bdg ${sbdg(o.status)}">${o.status||'pending'}</span>
+    </div>`).join('')}</div>`:''}`;
+  document.getElementById('custModal').classList.add('open');
+};
+window.delCust=async function(id){
+  if(!confirm('Delete this customer?'))return;
+  await deleteDoc(doc(db,'customers',id)).catch(e=>showToast('Error: '+e.message,'error'));
+  showToast('Customer deleted','success');loadCusts();
+};
+
+/* ── ORDERS ── */
+window.loadOrds=async function(){
+  const sn=await getDocs(collection(db,'orders')).catch(()=>null);
+  if(!sn)return;
+  allO=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  filterOrds('');
+};
+function renderOrds(list){
+  const el=document.getElementById('ordTbl');
+  if(!list.length){el.innerHTML=`<div class="ebox2"><div class="ei">📦</div><p>Koi order nahi mila</p></div>`;return;}
+  el.innerHTML=`<table><thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+  <tbody>${list.map(o=>`<tr>
+    <td style="font-family:monospace;font-size:11px;font-weight:700">#${o.id.slice(0,9).toUpperCase()}</td>
+    <td><div class="unm">${o.customerName||'Unknown'}</div><div class="uem">${o.customerEmail||''}</div></td>
+    <td><span class="bdg bbl">${(o.items||[]).length} items</span></td>
+    <td style="font-family:var(--fh);color:var(--or)">₹${(o.total||0).toLocaleString()}</td>
+    <td style="font-size:12px">${o.payment||'COD'}${o.razorpayId?'<br><span style="font-size:10px;color:var(--green)">✅ Paid</span>':''}</td>
+    <td><span class="bdg ${sbdg(o.status)}">${o.status||'pending'}</span></td>
+    <td style="font-size:11px;color:var(--muted)">${o.createdAt?.toDate?o.createdAt.toDate().toLocaleDateString('en-IN'):'-'}</td>
+    <td><div class="acts">
+      <button class="ib" onclick="viewOrd('${o.id}')">👁</button>
+      <button class="ib" onclick="updStatus('${o.id}')" title="Next Status">➡</button>
+    </div></td>
+  </tr>`).join('')}</tbody></table>`;
+}
+window.filterOrds=function(q){
+  const st=document.getElementById('ostatus')?.value||'';
+  let list=allO.filter(o=>(o.id||'').toLowerCase().includes(q.toLowerCase())||(o.customerName||'').toLowerCase().includes(q.toLowerCase())||(o.customerEmail||'').toLowerCase().includes(q.toLowerCase()));
+  if(st)list=list.filter(o=>o.status===st);
+  renderOrds(list);
+};
+window.viewOrd=function(id){
+  const o=allO.find(x=>x.id===id);if(!o)return;
+  document.getElementById('ordMBd').innerHTML=`
+    <div class="drow"><div class="dico">🆔</div><div><div class="dlbl">Order ID</div><div class="dval" style="font-family:monospace">#${o.id.toUpperCase()}</div></div></div>
+    <div class="drow"><div class="dico">👤</div><div><div class="dlbl">Customer</div><div class="dval">${o.customerName||'Unknown'} · ${o.customerEmail||'-'}</div></div></div>
+    <div class="drow"><div class="dico">📱</div><div><div class="dlbl">Phone</div><div class="dval">${o.phone||'-'}</div></div></div>
+    <div class="drow"><div class="dico">📍</div><div><div class="dlbl">Delivery Address</div><div class="dval">${o.address||'Not provided'}</div></div></div>
+    <div class="drow"><div class="dico">💳</div><div><div class="dlbl">Payment</div><div class="dval">${o.payment||'COD'}${o.razorpayId?` · <span style="color:var(--green)">✅ Paid (${o.razorpayId})</span>`:''}</div></div></div>
+    <div class="drow"><div class="dico">📊</div><div><div class="dlbl">Status</div><div class="dval"><span class="bdg ${sbdg(o.status)}">${o.status||'pending'}</span></div></div></div>
+    <div style="margin-top:12px">
+      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px">Ordered Items</div>
+      ${(o.items||[]).map(it=>`<div style="display:flex;align-items:center;gap:11px;background:#f5ede0;border-radius:9px;padding:10px 13px;margin-bottom:7px">
+        <div style="font-size:20px">${it.emo||'📦'}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:700">${it.name||'Product'}</div><div style="font-size:11px;color:var(--muted)">Qty: ${it.qty||1}</div></div>
+        <div style="font-family:var(--fh);color:var(--or)">₹${((it.price||0)*(it.qty||1)).toLocaleString()}</div>
+      </div>`).join('')}
+      <div style="display:flex;justify-content:flex-end;border-top:1px solid var(--bd2);padding-top:10px;margin-top:6px">
+        <div style="font-family:var(--fh);font-size:22px;color:var(--dk)">Total: <span style="color:var(--or)">₹${(o.total||0).toLocaleString()}</span></div>
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <label class="fl">Update Status</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${['confirmed','packed','shipped','delivered','cancelled'].map(s=>`<button onclick="setStatus('${o.id}','${s}')" class="btn-out" style="padding:6px 12px;font-size:11px;${o.status===s?'border-color:var(--or);color:var(--or)':''}">${s}</button>`).join('')}
+      </div>
+    </div>`;
+  document.getElementById('ordModal').classList.add('open');
+};
+window.updStatus=async function(id){
+  const st=['confirmed','packed','shipped','delivered'];
+  const o=allO.find(x=>x.id===id);if(!o)return;
+  const ni=st.indexOf(o.status||'confirmed');
+  const ns=st[(ni+1)%st.length];
+  await setStatus(id,ns);
+};
+window.setStatus=async function(id,ns){
+  await updateDoc(doc(db,'orders',id),{status:ns}).catch(e=>showToast('Error','error'));
+  showToast(`Status → ${ns}`,'success');
+  loadOrds();closeM('ordModal');
+};
+
+/* ── PRODUCTS ── */
+window.loadProds=async function(){
+  const sn=await getDocs(collection(db,'products')).catch(()=>null);
+  if(!sn)return;
+  allP=sn.docs.map(d=>({id:d.id,...d.data()}));
+  populateCatFilter();filterProds('');
+};
+function populateCatFilter(){
+  const cats=[...new Set(allP.map(p=>p.category).filter(Boolean))];
+  document.getElementById('pcatf').innerHTML='<option value="">All Categories</option>'+cats.map(c=>`<option>${c}</option>`).join('');
+}
+function renderProdsG(list){
+  const el=document.getElementById('prodGrid');
+  if(!list.length){el.innerHTML=`<div class="ebox2" style="grid-column:1/-1"><div class="ei">🏪</div><p>Koi product nahi mila</p><br><button class="btn-or" onclick="showP('addprod')">➕ Add First Product</button></div>`;return;}
+  el.innerHTML=list.map(p=>pCard(p)).join('');
+}
+function pCard(p){
+  const disc=p.mrp&&p.price?Math.round((p.mrp-p.price)/p.mrp*100):0;
+  const imgs=Array.isArray(p.images)?p.images:p.imageURL?[p.imageURL]:[];
+  const imgH=imgs[0]?`<img src="${imgs[0]}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentNode.innerHTML='<div style=display:flex;align-items:center;justify-content:center;height:100%;font-size:36px>${EMJ[p.category]||'📦'}</div>'">`:(EMJ[p.category]||'📦');
+  return `<div class="pc">
+    <div class="pcimg">${imgH}<div class="pcstkbdg">${(p.stock||0)>0?p.stock+' left':'Out'}</div>${disc>0?`<div style="position:absolute;top:7px;left:7px;background:var(--red);color:#fff;border-radius:6px;font-size:10px;font-weight:800;padding:2px 6px">-${disc}%</div>`:''}</div>
+    <div class="pcb">
+      <div class="pccat">${p.category||'Other'}</div>
+      <div class="pcnm">${p.name||'Unnamed'}</div>
+      <div><span class="pcpr">₹${(p.price||0).toLocaleString()}</span><span class="pcmrp">${p.mrp?'₹'+p.mrp.toLocaleString():''}</span></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:3px">${imgs.length} image${imgs.length!==1?'s':''} · ⭐${p.rating||4.1} · ${p.reviewCount||'-'} reviews</div>
+      <div class="pcacts">
+        <button class="btn-out" style="flex:1;padding:6px;font-size:11px" onclick="editProd('${p.id}')">✏ Edit</button>
+        <button style="padding:6px 10px;border:1.5px solid var(--red);background:#fff;color:var(--red);border-radius:8px;font-size:11px" onclick="delProd('${p.id}')">🗑</button>
+      </div>
+    </div>
+  </div>`;
+}
+window.filterProds=function(q){
+  const cat=document.getElementById('pcatf')?.value||'';
+  let list=allP.filter(p=>(p.name||'').toLowerCase().includes(q.toLowerCase())||(p.brand||'').toLowerCase().includes(q.toLowerCase()));
+  if(cat)list=list.filter(p=>p.category===cat);
+  renderProdsG(list);
+};
+window.editProd=function(id){
+  const p=allP.find(x=>x.id===id);if(!p)return;
+  editProdId=id;
+  showP('addprod');
+  document.getElementById('apTitle').innerHTML='Edit <em>Product</em>';
+  setTimeout(()=>{
+    ['pNm','pCat','pDesc','pPrice','pMRP','pStock','pBrand','pTags'].forEach(k=>{
+      const el=document.getElementById(k);if(!el)return;
+      const map={pNm:'name',pCat:'category',pDesc:'description',pPrice:'price',pMRP:'mrp',pStock:'stock',pBrand:'brand',pTags:'tags'};
+      el.value=k==='pTags'?(p.tags||[]).join(', '):(p[map[k]]||'');
+    });
+    document.getElementById('pRat').value=p.rating||'';
+    document.getElementById('pRev').value=p.reviewCount||'';
+    document.getElementById('pDel').value=p.deliveryDays||2;
+    prodImgs=Array.isArray(p.images)?[...p.images]:p.imageURL?[p.imageURL]:[];
+    renderImgGrid();
+  },80);
+};
+window.delProd=async function(id){
+  if(!confirm('Delete this product?'))return;
+  await deleteDoc(doc(db,'products',id)).catch(e=>showToast('Error','error'));
+  showToast('Product deleted','success');loadProds();
+};
+
+/* ── ADD PRODUCT ── */
+window.addImgUrl=function(){
+  const url=document.getElementById('imgUrl').value.trim();
+  if(!url){showToast('URL daalo pehle','error');return;}
+  if(prodImgs.includes(url)){showToast('Ye URL pehle se hai','info');return;}
+  prodImgs.push(url);
+  document.getElementById('imgUrl').value='';
+  renderImgGrid();showToast('Image added ✅','success');
+};
+window.handleImgFile=function(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    prodImgs.push(e.target.result);
+    renderImgGrid();showToast('Image added (Base64) ✅','success');
+  };
+  reader.readAsDataURL(file);
+  input.value='';
+};
+function renderImgGrid(){
+  const el=document.getElementById('imgGrid');
+  if(!prodImgs.length){el.innerHTML='<div class="img-empty">No images yet.<br>Add URL or upload above.</div>';return;}
+  el.innerHTML=prodImgs.map((img,i)=>`
+    <div class="imgthumb">
+      <img src="${img}" onerror="this.parentNode.innerHTML='<div style=display:flex;align-items:center;justify-content:center;height:100%;font-size:24px>🖼</div>'">
+      ${i===0?'<div class="imgthumb-main">Main</div>':''}
+      <button class="imgthumb-x" onclick="removeImg(${i})">✕</button>
+    </div>`).join('');
+}
+window.removeImg=function(i){prodImgs.splice(i,1);renderImgGrid();};
+window.saveProd=async function(){
+  const nm=document.getElementById('pNm').value.trim();
+  const cat=document.getElementById('pCat').value;
+  const price=parseFloat(document.getElementById('pPrice').value);
+  const stock=parseInt(document.getElementById('pStock').value);
+  if(!nm){showToast('Product name daalo','error');return;}
+  if(!cat){showToast('Category select karo','error');return;}
+  if(!price||price<=0){showToast('Valid price daalo','error');return;}
+  if(isNaN(stock)){showToast('Stock daalo','error');return;}
+  const data={
+    name:nm,category:cat,
+    description:document.getElementById('pDesc').value.trim(),
+    price,mrp:parseFloat(document.getElementById('pMRP').value)||price,
+    stock,brand:document.getElementById('pBrand').value.trim(),
+    tags:document.getElementById('pTags').value.split(',').map(t=>t.trim()).filter(Boolean),
+    rating:parseFloat(document.getElementById('pRat').value)||4.2,
+    reviewCount:parseInt(document.getElementById('pRev').value)||0,
+    deliveryDays:parseInt(document.getElementById('pDel').value)||2,
+    images:prodImgs,
+    imageURL:prodImgs[0]||'',
+    updatedAt:serverTimestamp()
+  };
+  try{
+    if(editProdId){await updateDoc(doc(db,'products',editProdId),data);showToast('Product updated ✅','success');}
+    else{data.createdAt=serverTimestamp();await addDoc(collection(db,'products'),data);showToast('Product published 🚀','success');}
+    clearForm();loadProds();setTimeout(()=>showP('products'),1400);
+  }catch(e){showToast('Error: '+e.message,'error');}
+};
+window.clearForm=function(){
+  ['pNm','pDesc','pPrice','pMRP','pStock','pBrand','pTags','pRat','pRev'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pCat').value='';document.getElementById('pDel').value='2';
+  prodImgs=[];renderImgGrid();editProdId=null;
+  document.getElementById('apTitle').innerHTML='Add <em>Product</em>';
+};
+
+/* ── STORE EDITOR ── */
+async function loadHeroSettings(){
+  try{
+    const d=await getDoc(doc(db,'settings','hero'));
+    if(!d.exists())return;
+    const s=d.data();
+    if(s.heading)document.getElementById('hHead').value=s.heading;
+    if(s.subtext)document.getElementById('hSub').value=s.subtext;
+    if(s.bgImage){document.getElementById('hBgUrl').value=s.bgImage;updatePrevBg(s.bgImage);}
+    if(s.announcement)document.getElementById('annTxt').value=s.announcement;
+    if(s.annOn!==undefined)document.getElementById('annOn').checked=s.annOn;
+    prevHero();
+  }catch(e){}
+}
+window.prevHero=function(){
+  const h=document.getElementById('hHead').value||'DEALS SO GOOD,<br>YOU\'LL THANK US.';
+  const s=document.getElementById('hSub').value||'Millions of products. Lightning delivery.';
+  document.getElementById('prevH').innerHTML=h;
+  document.getElementById('prevS').textContent=s;
+  const url=document.getElementById('hBgUrl').value.trim();
+  if(url)updatePrevBg(url);
+};
+function updatePrevBg(url){const img=document.getElementById('prevBgImg');img.src=url;img.style.display='block';}
+window.handleHeroBg=function(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{document.getElementById('hBgUrl').value='[Uploaded Image]';updatePrevBg(e.target.result);};
+  reader.readAsDataURL(file);
+};
+window.saveHero=async function(){
+  const url=document.getElementById('hBgUrl').value.trim();
+  const prevBg=document.getElementById('prevBgImg').src;
+  const data={
+    heading:document.getElementById('hHead').value.trim()||'',
+    subtext:document.getElementById('hSub').value.trim()||'',
+    bgImage:url.startsWith('http')?url:(prevBg.startsWith('data:')?prevBg:''),
+    announcement:document.getElementById('annTxt').value.trim()||'',
+    annOn:document.getElementById('annOn').checked,
+    updatedAt:serverTimestamp()
+  };
+  await setDoc(doc(db,'settings','hero'),data,{merge:true}).catch(e=>showToast('Error: '+e.message,'error'));
+  showToast('Store settings saved! ✅','success');
+};
+
+/* ── DASHBOARD ── */
+function renderDashCust(){
+  const list=allC.slice(0,5);
+  document.getElementById('dashCustTbl').innerHTML=list.length
+    ?`<table><thead><tr><th>Customer</th><th>Orders</th><th>Status</th><th></th></tr></thead><tbody>${list.map(c=>cRow(c)).join('')}</tbody></table>`
+    :`<div class="ebox2"><div class="ei">👥</div><p>No customers yet</p></div>`;
+}
+function renderDashOrds(){
+  const list=allO.slice(0,5);
+  document.getElementById('dashOrdTbl').innerHTML=list.length
+    ?list.map(o=>`<div class="ocard">
+        <div class="ochd"><div><div class="ocid">#${o.id.slice(0,9).toUpperCase()}</div><div class="ocdt">${o.createdAt?.toDate?o.createdAt.toDate().toLocaleDateString('en-IN'):'-'}</div></div><span class="bdg ${sbdg(o.status)}">${o.status}</span></div>
+        <div class="ochips">${(o.items||[]).slice(0,3).map(i=>`<div class="ochip">${i.emo||'📦'} ${(i.name||'').slice(0,16)}</div>`).join('')}</div>
+        <div class="ocft"><div class="octot">₹${(o.total||0).toLocaleString()}</div><div class="ocaddr">📍 ${(o.address||'').slice(0,35)}</div></div>
+      </div>`).join('')
+    :`<div class="ebox2"><div class="ei">📦</div><p>No orders yet</p></div>`;
+}
+
+/* ── NAVIGATION ── */
+const TITLES={dashboard:'Dashboard <em>Overview</em>',customers:'All <em>Customers</em>',orders:'All <em>Orders</em>',products:'Product <em>Listings</em>',addprod:'Add <em>Product</em>',storeeditor:'Store <em>Editor</em>'};
+window.showP=function(nm){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('panel'+nm.charAt(0).toUpperCase()+nm.slice(1))?.classList.add('on');
+  const navItems=document.querySelectorAll('.ni');
+  const navMap={dashboard:0,customers:1,orders:2,products:3,addprod:4,storeeditor:5};
+  if(navItems[navMap[nm]])navItems[navMap[nm]].classList.add('on');
+  document.getElementById('pgtitle').innerHTML=TITLES[nm]||nm;
+  if(nm==='customers')loadCusts();
+  if(nm==='orders')loadOrds();
+  if(nm==='products')loadProds();
+  if(nm==='addprod'&&!editProdId)clearForm();
+};
+window.handleGS=function(q){
+  if(!q)return;
+  const mc=allC.some(c=>(c.name||c.email||'').toLowerCase().includes(q.toLowerCase()));
+  if(mc){showP('customers');setTimeout(()=>{document.getElementById('csrch').value=q;filterCusts(q);},80);}
+};
+
+/* ── UTILS ── */
+function sbdg(s){return{confirmed:'bbl',packed:'bor',shipped:'bbl',delivered:'bg',cancelled:'brd',pending:'bor'}[s]||'bgr';}
+window.closeM=function(id){document.getElementById(id).classList.remove('open');};
+window.doLogout=async function(){sessionStorage.clear();await signOut(auth);window.location.replace('index.html');};
+function showToast(msg,type='info',dur=3500){
+  const t=document.getElementById('toast');
+  document.getElementById('tmsg').textContent=msg;
+  t.className=`toast ${type} show`;
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),dur);
+}
+window.showToast=showToast;
+</script>
+</body>
+</html>
